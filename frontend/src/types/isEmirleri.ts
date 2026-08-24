@@ -31,6 +31,15 @@ export interface IsEmriOlay {
   olusturulma_zamani: string
 }
 
+export function isEmriOlayMetni(olay: string): string {
+  const metinler: Record<string, string> = {
+    OLUSTURULDU: 'Oluşturuldu', ATANDI: 'Atandı', ATAMA: 'Atandı', YENIDEN_ATANDI: 'Yeniden atandı',
+    DURUM_DEGISTI: 'İş emri durumu değiştirildi', BEKLEMEYE_ALINDI: 'İş emri beklemeye alındı', DEVAM_ETTIRILDI: 'İş emrine devam edildi',
+    ONCELIK_OVERRIDE_EDILDI: 'Genel bakım önceliği admin tarafından değiştirildi', TAMAMLANDI: 'İş emri tamamlandı', IPTAL_EDILDI: 'İş emri iptal edildi',
+  }
+  return metinler[olay] ?? olay.toLowerCase().split('_').map((parca) => parca.charAt(0).toUpperCase() + parca.slice(1)).join(' ')
+}
+
 export interface IsEmriErpOzeti {
   parca_kodu: string
   parca_adi: string

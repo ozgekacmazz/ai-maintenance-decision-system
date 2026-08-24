@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { isEmirleriniGetir } from '../api/isEmirleri'
 import { makineleriGetir } from '../api/bakim'
-import type { GenelOncelik, IsEmriDurum, IsEmriOncelik, IsEmriOzet } from '../types/isEmirleri'
+import type { GenelOncelik, IsEmriDurum, IsEmriOzet } from '../types/isEmirleri'
 import { isEmriDurumMetni } from '../types/isEmirleri'
 import type { MakineOzet } from '../types/tahminler'
 import { anaAksiyonMetni } from '../types/tahminler'
@@ -46,7 +46,6 @@ export function IsEmirleri() {
   const [makineler, setMakineler] = useState<MakineOzet[]>([])
   const [sayfa, setSayfa] = useState(1)
   const [durum, setDurum] = useState<IsEmriDurum | ''>('')
-  const [oncelik, setOncelik] = useState<IsEmriOncelik | ''>('')
   const [genelOncelik, setGenelOncelik] = useState<GenelOncelik | ''>('')
   const [makineId, setMakineId] = useState<string>('')
   const [gecikmis, setGecikmis] = useState<string>('')
@@ -64,7 +63,6 @@ export function IsEmirleri() {
 
     isEmirleriniGetir({
       durum: durum || undefined,
-      etkin_oncelik_seviyesi: oncelik || undefined,
       genel_oncelik: genelOncelik || undefined,
       makine_id: makineId ? Number(makineId) : undefined,
       gecikmis: gecikmis === 'true' ? true : gecikmis === 'false' ? false : undefined,
@@ -94,7 +92,7 @@ export function IsEmirleri() {
     return () => {
       unmounted = true
     }
-  }, [sayfa, durum, oncelik, genelOncelik, makineId, gecikmis, sirala, isEmriNumarasi])
+  }, [sayfa, durum, genelOncelik, makineId, gecikmis, sirala, isEmriNumarasi])
 
   const yenile = () => {
     setSayfa(1)
@@ -154,24 +152,6 @@ export function IsEmirleri() {
           </div>
 
           <div>
-            <label htmlFor="filtre-oncelik">Öncelik Seviyesi</label>
-            <select
-              id="filtre-oncelik"
-              value={oncelik}
-              onChange={(e) => {
-                setOncelik(e.target.value as IsEmriOncelik | '')
-                yenile()
-              }}
-            >
-              <option value="">Tümü</option>
-              <option value="KRITIK">Kritik</option>
-              <option value="YUKSEK">Yüksek</option>
-              <option value="ORTA">Orta</option>
-              <option value="DUSUK">Düşük</option>
-            </select>
-          </div>
-
-          <div>
             <label htmlFor="filtre-makine">Makine</label>
             <select
               id="filtre-makine"
@@ -191,7 +171,7 @@ export function IsEmirleri() {
           </div>
 
           <div>
-            <label htmlFor="filtre-genel-oncelik">Genel Öncelik</label>
+            <label htmlFor="filtre-genel-oncelik">Etkin Genel Bakım Önceliği</label>
             <select
               id="filtre-genel-oncelik"
               value={genelOncelik}
@@ -236,9 +216,8 @@ export function IsEmirleri() {
               <option value="-olusturulma_zamani">Oluşturulma (Yeni-Eski)</option>
               <option value="olusturulma_zamani">Oluşturulma (Eski-Yeni)</option>
               <option value="hedef_mudahale_zamani">Müdahale Zamanı (Önce-Sonra)</option>
-              <option value="-etkin_oncelik">Etkin Öncelik (Yüksek-Düşük)</option>
-              <option value="-etkin_genel_oncelik">Genel Öncelik (5–1)</option>
-              <option value="etkin_genel_oncelik">Genel Öncelik (1–5)</option>
+              <option value="-etkin_genel_oncelik">Etkin Genel Bakım Önceliği (5–1)</option>
+              <option value="etkin_genel_oncelik">Etkin Genel Bakım Önceliği (1–5)</option>
               <option value="durum">Durum</option>
             </select>
           </div>
@@ -267,7 +246,7 @@ export function IsEmirleri() {
                   <th scope="col">Makine</th>
                   <th scope="col">Aksiyon</th>
                   <th scope="col">Parça</th>
-                  <th scope="col">Öncelik</th>
+                  <th scope="col">Etkin Genel Bakım Önceliği</th>
                   <th scope="col">Durum</th>
                   <th scope="col">Atanan</th>
                   <th scope="col">Hedef Müdahale</th>
@@ -312,7 +291,7 @@ export function IsEmirleri() {
                       />
                       {item.etkin_genel_oncelik !== null && item.kaynak_genel_oncelik !== item.etkin_genel_oncelik && (
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                          Kaynak öncelik: {item.kaynak_genel_oncelik}/5
+                          Kaynak karar: {item.kaynak_genel_oncelik}/5 · Admin tarafından değiştirildi
                         </div>
                       )}
                     </td>

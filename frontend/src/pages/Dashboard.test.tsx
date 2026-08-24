@@ -74,7 +74,7 @@ describe('Dashboard', () => {
       if (params?.risk_uyarisi) {
         return { count: 5, next: null, previous: null, results: [] }
       }
-      if (params?.oncelik_seviyesi === 'KRITIK') {
+      if (params?.genel_oncelik === 5) {
         return { count: 2, next: null, previous: null, results: [] }
       }
       return { count: 12, next: null, previous: null, results: [] }
@@ -87,10 +87,11 @@ describe('Dashboard', () => {
     )
 
     await waitFor(() => {
-      expect(screen.getByText('12')).toBeInTheDocument()
+      expect(screen.getAllByText('12')).toHaveLength(1)
       expect(screen.getByText('5')).toBeInTheDocument()
       expect(screen.getByText('2')).toBeInTheDocument()
     })
+    expect(tahminApi.tahminKayitlariniGetir).toHaveBeenCalledWith({ genel_oncelik: 5, sayfa_boyutu: 1 })
 
     expect(screen.getByText('CNC Torna 1')).toBeInTheDocument()
     expect(screen.getByText('KOD: M101')).toBeInTheDocument()

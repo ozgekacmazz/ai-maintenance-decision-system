@@ -315,7 +315,7 @@ export function KaliciDegerlendirme() {
 
               <div>
                 <label htmlFor="donus_hizi_rpm">
-                  Dönüş Hızı <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>(1000 - 3200 rpm)</span>
+                  Dönüş Hızı {domain && <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>({domain.fields.donus_hizi_rpm.supported_min} - {domain.fields.donus_hizi_rpm.supported_max} rpm)</span>}
                 </label>
                 <div className="input-birimli">
                   <input
@@ -337,7 +337,7 @@ export function KaliciDegerlendirme() {
 
               <div>
                 <label htmlFor="tork_nm">
-                  Tork <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>(1.0 - 90.0 Nm)</span>
+                  Tork {domain && <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>({domain.fields.tork_nm.supported_min} - {domain.fields.tork_nm.supported_max} Nm)</span>}
                 </label>
                 <div className="input-birimli">
                   <input
@@ -359,7 +359,7 @@ export function KaliciDegerlendirme() {
 
               <div className="form-grid-tam">
                 <label htmlFor="takim_asinmasi_dk">
-                  Takım Aşınması <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>(0 - 300 dk)</span>
+                  Takım Aşınması {domain && <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>({domain.fields.takim_asinmasi_dk.supported_min} - {domain.fields.takim_asinmasi_dk.supported_max} dk)</span>}
                 </label>
                 <div className="input-birimli">
                   <input
@@ -392,7 +392,7 @@ export function KaliciDegerlendirme() {
               <button
                 type="submit"
                 className="buton-primer"
-                disabled={gonderiliyor || makinelerYukleniyor || makineler.length === 0}
+                disabled={gonderiliyor || makinelerYukleniyor || makineler.length === 0 || domain === null}
               >
                 {gonderiliyor ? (
                   <>

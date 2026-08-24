@@ -322,6 +322,10 @@ export function HizliAnaliz() {
                   )}
                 </div>
 
+                <p className="aciklama" style={{ textAlign: 'left', marginTop: '16px' }}>
+                  Hızlı Analiz model riskini ve model açıklamalarını gösterir. Makine kritiklik ve stok/tedarik bağlamını içeren Genel Bakım Önceliği için kalıcı değerlendirme oluşturun.
+                </p>
+
                 <button
                   type="button"
                   className="buton-sekonder"

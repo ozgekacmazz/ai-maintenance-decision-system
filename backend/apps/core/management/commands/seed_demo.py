@@ -221,12 +221,75 @@ class Command(BaseCommand):
             ("PRC-DEMO-07", "Hidrolik Valf Bloğu", 5, 1, 3),  # Normal
             ("PRC-DEMO-08", "Sensör Kablosu M12", 20, 5, 1),  # Bol Stok
         ]
-        ariza_parca_eslemeleri = {
-            "HDF": {"PRC-DEMO-02", "PRC-DEMO-06"},
-            "PWF": {"PRC-DEMO-01", "PRC-DEMO-08"},
-            "OSF": {"PRC-DEMO-03", "PRC-DEMO-04", "PRC-DEMO-07"},
-            "TWF": {"PRC-DEMO-04", "PRC-DEMO-05"},
-        }
+        # AI4I bir parça kataloğu sağlamaz. Aşağıdaki ilişkiler bilimsel olarak
+        # doğrulanmış arıza-parça eşleşmeleri değil, ERP/bakım karar akışını
+        # göstermek için oluşturulmuş deterministik demo domain kurallarıdır.
+        demo_failure_part_rules = [
+            (
+                "HDF",
+                "PRC-DEMO-02",
+                1,
+                1,
+                "Termal yağ devresini ve filtreyi kontrol et; gerekirse filtreyi değiştir.",
+                True,
+            ),
+            (
+                "HDF",
+                "PRC-DEMO-06",
+                2,
+                1,
+                "Soğutma fanını kontrol et; hasarlıysa değiştir.",
+                True,
+            ),
+            (
+                "PWF",
+                "PRC-DEMO-01",
+                1,
+                1,
+                "Güç rölesini ve bağlantılarını kontrol et; gerekirse röleyi değiştir.",
+                True,
+            ),
+            (
+                "PWF",
+                "PRC-DEMO-08",
+                2,
+                1,
+                "Sensör kablosu ve konnektör sürekliliğini kontrol et.",
+                True,
+            ),
+            (
+                "OSF",
+                "PRC-DEMO-03",
+                1,
+                1,
+                "Basınç hattını ve hortumu kontrol et; kaçak varsa değiştir.",
+                True,
+            ),
+            (
+                "OSF",
+                "PRC-DEMO-07",
+                2,
+                1,
+                "Hidrolik valf bloğunu basınç ve kaçak açısından kontrol et.",
+                True,
+            ),
+            (
+                "OSF",
+                "PRC-DEMO-04",
+                3,
+                1,
+                "Rulman takımını aşınma ve sıcaklık açısından kontrol et.",
+                True,
+            ),
+            (
+                "TWF",
+                "PRC-DEMO-05",
+                1,
+                1,
+                "Deneysel takım aşınması sinyali için sızdırmazlık elemanını gözle kontrol et.",
+                True,
+            ),
+        ]
         demo_parcalar = {}
         for parca_kodu, ad, adet, min_stok, tedarik_gun in part_specs:
             p, _ = Parca.objects.get_or_create(
@@ -253,30 +316,34 @@ class Command(BaseCommand):
 
             demo_parcalar[parca_kodu] = p
 
-        ArizaParcaKurali.objects.filter(
+        beklenen_ciftler = {(kural[0], kural[1]) for kural in demo_failure_part_rules}
+        demo_kurallari = ArizaParcaKurali.objects.filter(
             parca__parca_kodu__startswith="PRC-DEMO-"
-        ).exclude(
-            models.Q(
-                *[
-                    models.Q(ariza_tipi=ariza, parca__parca_kodu__in=kodlar)
-                    for ariza, kodlar in ariza_parca_eslemeleri.items()
-                ],
-                _connector=models.Q.OR,
+        )
+        silinecek_ids = [
+            kural.id
+            for kural in demo_kurallari.select_related("parca")
+            if (kural.ariza_tipi, kural.parca.parca_kodu) not in beklenen_ciftler
+        ]
+        ArizaParcaKurali.objects.filter(id__in=silinecek_ids).delete()
+        for (
+            ariza,
+            parca_kodu,
+            tercih,
+            miktar,
+            aksiyon,
+            aktif,
+        ) in demo_failure_part_rules:
+            ArizaParcaKurali.objects.update_or_create(
+                ariza_tipi=ariza,
+                parca=demo_parcalar[parca_kodu],
+                defaults={
+                    "tercih_sirasi": tercih,
+                    "gerekli_miktar": miktar,
+                    "onerilen_aksiyon": aksiyon,
+                    "aktif": aktif,
+                },
             )
-        ).delete()
-        for ariza, parca_kodlari in ariza_parca_eslemeleri.items():
-            for index, parca_kodu in enumerate(sorted(parca_kodlari), start=1):
-                p = demo_parcalar[parca_kodu]
-                ArizaParcaKurali.objects.update_or_create(
-                    ariza_tipi=ariza,
-                    parca=p,
-                    defaults={
-                        "tercih_sirasi": index,
-                        "gerekli_miktar": 1,
-                        "onerilen_aksiyon": f"{p.ad} kontrolü ve gerekirse değişimi.",
-                        "aktif": True,
-                    },
-                )
         self.stdout.write("Parçalar, stok ve arıza kuralları hazırlandı.")
 
         # 4. TAHMİN KAYITLARI (12-20 Kayıt)
