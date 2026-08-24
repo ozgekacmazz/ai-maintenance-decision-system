@@ -30,6 +30,29 @@ export interface ParcaYazmaGirdi {
   aktif?: boolean
 }
 
+export interface ArizaParcaKurali {
+  id: number
+  ariza_tipi: 'HDF' | 'PWF' | 'OSF' | 'TWF' | 'RNF'
+  parca_id: number | null
+  parca_kodu: string | null
+  parca_adi: string | null
+  onerilen_aksiyon: string
+  gerekli_miktar: number
+  tercih_sirasi: number
+  aktif: boolean
+  olusturulma_zamani: string
+  guncellenme_zamani: string
+}
+
+export interface ArizaParcaKuraliYazmaGirdi {
+  ariza_tipi: ArizaParcaKurali['ariza_tipi']
+  parca_id: number
+  onerilen_aksiyon: string
+  gerekli_miktar: number
+  tercih_sirasi: number
+  aktif?: boolean
+}
+
 export interface StokItem {
   id: number
   parca: Parca

@@ -2,6 +2,8 @@
 
 Bu belge güncel karar sözleşmesini tanımlar. Motor ikinci bir ML modeli değil; model çıktısını, makine kritikliğini ve snapshot alınmış stok/tedarik bağlamını denetlenebilir bir iş kararına dönüştüren saf ve deterministik politikadır.
 
+Demo arıza–parça kuralları AI4I veri kümesinden türetilmiş veya bilimsel olarak doğrulanmış parça önerileri değildir. AI4I parça kataloğu sağlamaz. `seed_demo` içindeki deterministik eşleşmeler yalnızca ERP/bakım karar akışını göstermek için kullanılan demo domain verisidir. TWF deneysel kalır ve canonical bakım önceliği ya da operasyonel tedarik riski hesabına katılmaz.
+
 ## Model çıktısı ile iş kuralının ayrımı
 
 Binary model `risk_orani` ve `risk_uyarisi`; fiziksel modeller HDF/PWF/OSF/TWF sinyalleri üretir. RNF model çıktısı değildir. Legacy karar motoru teknik aciliyet, tedarik riski, 0–100 `nihai_oncelik_skoru`, dört seviyeli açıklama etiketi, aksiyon ve güven gerekçelerini üretmeye devam eder. Bunlar canonical genel önceliğin yerine kullanılmaz.

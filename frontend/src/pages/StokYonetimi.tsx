@@ -7,6 +7,7 @@ import { ApiHatasi } from '../types/apiHata'
 import { LoadingSkeleton } from '../components/feedback/LoadingSkeleton'
 import { EmptyState } from '../components/feedback/EmptyState'
 import { ErrorState } from '../components/feedback/ErrorState'
+import { KuralYonetimi, ParcaYonetimi } from '../components/admin/PartRuleManagement'
 
 export function StokYonetimi() {
   const { kullanici } = useAuth()
@@ -17,6 +18,7 @@ export function StokYonetimi() {
   const [traceId, setTraceId] = useState<string | null>(null)
   const [veri, setVeri] = useState<{ count: number; results: StokItem[] }>({ count: 0, results: [] })
   const [sayfa, setSayfa] = useState(1)
+  const [sekme, setSekme] = useState<'stok' | 'parcalar' | 'kurallar'>('stok')
 
   // Edit Modal State
   const [modalAcik, setModalAcik] = useState(false)
@@ -106,7 +108,16 @@ export function StokYonetimi() {
         </div>
       </div>
 
-      {yukleniyor ? (
+      <div className="yonetim-sekmeleri" role="tablist" aria-label="Stok ve parça yönetimi bölümleri">
+        <button role="tab" aria-selected={sekme === 'stok'} type="button" onClick={() => setSekme('stok')}>Stok</button>
+        <button role="tab" aria-selected={sekme === 'parcalar'} type="button" onClick={() => setSekme('parcalar')}>Parçalar</button>
+        <button role="tab" aria-selected={sekme === 'kurallar'} type="button" onClick={() => setSekme('kurallar')}>Arıza–Parça Eşleşmeleri</button>
+      </div>
+
+      {sekme === 'parcalar' && <ParcaYonetimi />}
+      {sekme === 'kurallar' && <KuralYonetimi />}
+
+      {sekme === 'stok' && (yukleniyor ? (
         <LoadingSkeleton adet={5} />
       ) : hata ? (
         <ErrorState mesaj={hata} traceId={traceId} onRetry={() => window.location.reload()} />
@@ -127,7 +138,7 @@ export function StokYonetimi() {
                   <th>Toplam Stok</th>
                   <th>Min. Stok</th>
                   <th>Tedarik Süresi</th>
-                  <th>Stok Durumu</th>
+                  <th>Stok Seviyesi</th>
                   <th>Güncellenme</th>
                   <th style={{ textAlign: 'right' }}>Aksiyon</th>
                 </tr>
@@ -146,13 +157,15 @@ export function StokYonetimi() {
                       {item.stok_yeterli ? (
                         <span className="rozet basarili" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                           <CheckCircle2 size={12} />
-                          Yeterli ({item.toplam_stok} adet)
+                          Normal ({item.toplam_stok} adet)
                         </span>
                       ) : item.toplam_stok === 0 ? (
                         <span className="rozet" style={{ background: 'var(--status-critical-bg)', color: 'var(--status-critical-text)', border: '1px solid var(--status-critical-border)' }}>
                           <AlertTriangle size={12} />
                           Stok: 0 adet (Tükendi)
                         </span>
+                      ) : item.toplam_stok === item.minimum_stok ? (
+                        <span className="rozet uyari">Minimum eşikte ({item.toplam_stok} adet)</span>
                       ) : (
                         <span className="rozet uyari" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                           <AlertTriangle size={12} />
@@ -218,7 +231,7 @@ export function StokYonetimi() {
             </button>
           </div>
         </div>
-      )}
+      ))}
 
       {/* Edit Stock Modal */}
       {modalAcik && seciliStok && (

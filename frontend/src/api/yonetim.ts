@@ -1,6 +1,6 @@
 import { kimlikliIstek } from './auth'
 import { responseHatasiniNormalizeEt } from '../types/apiHata'
-import type { Makine, Parca, StokItem, KullaniciYonetimItem, KullaniciOlusturGirdi } from '../types/yonetim'
+import type { ArizaParcaKurali, ArizaParcaKuraliYazmaGirdi, Makine, Parca, StokItem, KullaniciYonetimItem, KullaniciOlusturGirdi } from '../types/yonetim'
 import type { SayfalanmisYanit } from '../types/tahminler'
 
 interface MakineApiItem {
@@ -212,6 +212,30 @@ export async function parcaAktiflikDegistir(id: number, aktif: boolean): Promise
     olusturulma_zamani: item.olusturulma_zamani,
     guncellenme_zamani: item.guncellenme_zamani,
   }
+}
+
+export async function arizaParcaKurallariniGetir(sayfa = 1, sayfaBoyutu = 100): Promise<SayfalanmisYanit<ArizaParcaKurali>> {
+  const res = await kimlikliIstek(`/api/ariza-parca-kurallari/?sayfa=${sayfa}&sayfa_boyutu=${sayfaBoyutu}`)
+  if (!res.ok) throw await responseHatasiniNormalizeEt(res)
+  return res.json() as Promise<SayfalanmisYanit<ArizaParcaKurali>>
+}
+
+export async function arizaParcaKuraliOlustur(girdi: ArizaParcaKuraliYazmaGirdi): Promise<ArizaParcaKurali> {
+  const res = await kimlikliIstek('/api/ariza-parca-kurallari/', { method: 'POST', body: JSON.stringify(girdi) })
+  if (!res.ok) throw await responseHatasiniNormalizeEt(res)
+  return res.json() as Promise<ArizaParcaKurali>
+}
+
+export async function arizaParcaKuraliGuncelle(id: number, girdi: Partial<ArizaParcaKuraliYazmaGirdi>): Promise<ArizaParcaKurali> {
+  const res = await kimlikliIstek(`/api/ariza-parca-kurallari/${id}/`, { method: 'PATCH', body: JSON.stringify(girdi) })
+  if (!res.ok) throw await responseHatasiniNormalizeEt(res)
+  return res.json() as Promise<ArizaParcaKurali>
+}
+
+export async function arizaParcaKuraliAktiflikDegistir(id: number, aktif: boolean): Promise<ArizaParcaKurali> {
+  const res = await kimlikliIstek(`/api/ariza-parca-kurallari/${id}/aktiflik/`, { method: 'POST', body: JSON.stringify({ aktif }) })
+  if (!res.ok) throw await responseHatasiniNormalizeEt(res)
+  return res.json() as Promise<ArizaParcaKurali>
 }
 
 export async function stoklariGetir(

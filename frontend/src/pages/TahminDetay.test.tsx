@@ -46,8 +46,7 @@ const MOCK_DETAIL_FULL: TahminKaydiDetay = {
       olasilik: 0.92,
       threshold: 0.29,
       esik_asildi: true,
-      guvenilir: true,
-      deneysel: false,
+      guvenilir_aday: true,
       guven_durumu: 'YETERLI_DESTEK',
       operasyonel_kullanima_uygun: true,
       siralama: 1,
@@ -59,8 +58,7 @@ const MOCK_DETAIL_FULL: TahminKaydiDetay = {
       olasilik: 0.18,
       threshold: 0.05,
       esik_asildi: true,
-      guvenilir: false,
-      deneysel: true,
+      guvenilir_aday: false,
       guven_durumu: 'YETERSIZ_DESTEK',
       operasyonel_kullanima_uygun: false,
       siralama: 2,
@@ -163,10 +161,10 @@ describe('TahminDetay', () => {
     renderComponent()
 
     await waitFor(() => {
-      expect(screen.getByText('Pres Motoru 1 Değerlendirmesi')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Pres Motoru 1' })).toBeInTheDocument()
       expect(screen.getByText('M-101')).toBeInTheDocument()
       expect(screen.getByText('Manuel değerlendirme')).toBeInTheDocument()
-      expect(screen.getByText('%85')).toBeInTheDocument()
+      expect(screen.getAllByText('%85')).toHaveLength(2)
       expect(screen.getByText('Risk eşiği aşıldı')).toBeInTheDocument()
     })
 
@@ -177,22 +175,23 @@ describe('TahminDetay', () => {
 
     // Failure types (PWF & TWF experimental)
     expect(screen.getAllByText('Güç kaynaklı sorun').length).toBeGreaterThan(0)
+    expect(screen.getByText('Güvenilir Aday')).toBeInTheDocument()
     expect(screen.getByText('Deneysel sinyal (Veri desteği sınırlı)')).toBeInTheDocument()
 
     // SHAP user-friendly & formatted numeric value
     expect(screen.getByText('Riski Etkileyen Başlıca Değerler')).toBeInTheDocument()
-    expect(screen.getByText('Riski artırıyor')).toBeInTheDocument()
+    expect(screen.getByText(/Riski artırıyor · SHAP/)).toBeInTheDocument()
     expect(screen.getAllByText('40').length).toBeGreaterThan(0)
 
     // ERP Stok Ayrımı (0 vs KAYIT_YOK)
-    expect(screen.getByText('Stok: 0 adet')).toBeInTheDocument()
-    expect(screen.getByText('ERP stok kaydı bulunamadı')).toBeInTheDocument()
+    expect(screen.getByText((_, element) => element?.tagName === 'SPAN' && element.textContent === 'Stok 0 / Min. 2')).toBeInTheDocument()
+    expect(screen.getByText(/Bakım önceliği ve operasyonel tedarik hesabında kullanılmadı/)).toBeInTheDocument()
 
     // Bakım Kararı & Skorlar
     expect(screen.getByText('Sistem Bakım Kararı')).toBeInTheDocument()
-    expect(screen.getByText('89')).toBeInTheDocument()
-    expect(screen.getByText('75')).toBeInTheDocument()
-    expect(screen.getByText('Yüksek risk oranı nedeniyle acil teknik değerlendirme önerilir.')).toBeInTheDocument()
+    expect(screen.queryByText('89')).not.toBeInTheDocument()
+    expect(screen.queryByText('75')).not.toBeInTheDocument()
+    expect(screen.getByText(/Model riski %85/)).toBeInTheDocument()
     expect(screen.getByText('Stok bilgisini doğrula')).toBeInTheDocument()
     expect(screen.getByText('Tedarik sürecini başlat')).toBeInTheDocument()
   })
@@ -201,7 +200,7 @@ describe('TahminDetay', () => {
     vi.spyOn(tahminApi, 'tahminKaydiDetayiGetir').mockResolvedValue(MOCK_DETAIL_FULL)
     renderComponent()
 
-    await waitFor(() => expect(screen.getByText('Pres Motoru 1 Değerlendirmesi')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Pres Motoru 1' })).toBeInTheDocument())
 
     expect(screen.queryByText(/binary-failure-1.0.0/)).not.toBeInTheDocument()
 

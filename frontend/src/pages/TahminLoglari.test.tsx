@@ -24,7 +24,7 @@ describe('TahminLoglari', () => {
     render(<MemoryRouter><TahminLoglari /></MemoryRouter>)
     expect(await screen.findByText('Pres Motoru')).toBeInTheDocument()
     expect(screen.getAllByText('Onaylandı').length).toBeGreaterThan(0)
-    expect(screen.getByText('bakim.uzmani')).toBeInTheDocument()
+    expect(screen.getByText(/Karar veren: bakim\.uzmani/)).toBeInTheDocument()
     expect(screen.getAllByText('Öncelik 5/5').length).toBeGreaterThan(0)
     expect(screen.getByRole('link', { name: 'WO-001' })).toHaveAttribute('href', '/app/is-emirleri/wo-1')
     expect(screen.getByRole('link', { name: 'Detay' })).toHaveAttribute('href', '/app/tahminler/prediction-1')

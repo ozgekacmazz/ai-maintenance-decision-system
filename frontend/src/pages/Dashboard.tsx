@@ -31,7 +31,7 @@ export function Dashboard() {
       const [toplamRes, riskliRes, kritikRes, listeRes] = await Promise.all([
         tahminKayitlariniGetir({ sayfa_boyutu: 1 }),
         tahminKayitlariniGetir({ risk_uyarisi: true, sayfa_boyutu: 1 }),
-        tahminKayitlariniGetir({ oncelik_seviyesi: 'KRITIK', sayfa_boyutu: 1 }),
+        tahminKayitlariniGetir({ genel_oncelik: 5, sayfa_boyutu: 1 }),
         tahminKayitlariniGetir({ risk_uyarisi: true, sirala: '-genel_oncelik', sayfa_boyutu: 10 }),
       ])
 
@@ -55,7 +55,7 @@ export function Dashboard() {
         const [toplamRes, riskliRes, kritikRes, listeRes] = await Promise.all([
           tahminKayitlariniGetir({ sayfa_boyutu: 1 }),
           tahminKayitlariniGetir({ risk_uyarisi: true, sayfa_boyutu: 1 }),
-          tahminKayitlariniGetir({ oncelik_seviyesi: 'KRITIK', sayfa_boyutu: 1 }),
+          tahminKayitlariniGetir({ genel_oncelik: 5, sayfa_boyutu: 1 }),
           tahminKayitlariniGetir({ risk_uyarisi: true, sirala: '-genel_oncelik', sayfa_boyutu: 10 }),
         ])
 
@@ -114,7 +114,7 @@ export function Dashboard() {
         />
 
         <MetricCard
-          baslik="Kritik Öncelikli Değerlendirmeler"
+          baslik="Kritik Bakım Önceliği — 5/5"
           deger={yukleniyor ? '…' : (kritikSayisi ?? 0)}
           aciklama="Acil teknik müdahale bekleyen kayıtlar"
           ikon={<ShieldAlert size={24} />}
@@ -128,7 +128,7 @@ export function Dashboard() {
           <div>
             <h3 className="dashboard-panel-baslik">Öncelikli Riskler</h3>
             <p className="dashboard-panel-alt">
-              Nihai bakım öncelik skoruna göre sıralanmış son sensör analizleri
+              Genel Bakım Önceliğine göre sıralanmış son sensör analizleri
             </p>
           </div>
           <button
@@ -166,11 +166,12 @@ export function Dashboard() {
               })
 
               return (
-                <div
+                <button
+                  type="button"
                   key={kayit.id}
                   className="risk-kart"
                   onClick={() => navigate(`/app/tahminler/${kayit.id}`)}
-                  style={{ cursor: 'pointer' }}
+                  style={{ cursor: 'pointer', width: '100%', textAlign: 'left' }}
                 >
                   <div className="risk-kart-makine">
                     <span className="risk-kart-makine-adi">
@@ -204,7 +205,7 @@ export function Dashboard() {
                       {tarih}
                     </div>
                   </div>
-                </div>
+                </button>
               )
             })}
           </div>

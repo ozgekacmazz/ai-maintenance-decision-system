@@ -20,6 +20,7 @@ import type { GenelOncelik, IsEmriDetay, IsEmriDurum, IsEmriOncelik } from '../t
 import {
   GECERLI_DURUM_GECISLERI,
   isEmriDurumMetni,
+  isEmriOlayMetni,
 } from '../types/isEmirleri'
 import { useAuth } from '../app/AuthContext'
 import { ApiHatasi } from '../types/apiHata'
@@ -276,7 +277,7 @@ export function IsEmriDetay() {
             Makine: <strong>{isEmri.makine.ad}</strong> ({isEmri.makine.kod}) — Oluşturulma: {new Date(isEmri.olusturulma_zamani).toLocaleString('tr-TR')}
           </p>
           {isEmri.kaynak_genel_oncelik !== null && (
-            <p className="sayfa-alt-basligi">Kaynak öncelik: {isEmri.kaynak_genel_oncelik}/5</p>
+            <p className="sayfa-alt-basligi">Kaynak Genel Bakım Önceliği: {isEmri.kaynak_genel_oncelik}/5{isEmri.manuel_oncelik_override ? ' • Admin tarafından değiştirildi' : ''}</p>
           )}
         </div>
 
@@ -310,8 +311,8 @@ export function IsEmriDetay() {
         />
 
         <MetricCard
-          baslik="Kaynak Öncelik Skoru"
-          deger={isEmri.kaynak_karar ? sayiFormatla(isEmri.kaynak_karar.nihai_oncelik_skoru, 0) : '-'}
+          baslik="Etkin Genel Bakım Önceliği"
+          deger={isEmri.etkin_genel_oncelik ? `${isEmri.etkin_genel_oncelik}/5` : 'Eski kayıt'}
           aciklama={isEmri.manuel_oncelik_override ? 'Admin Tarafından Değiştirildi' : 'Model Kararıyla Uyumlu'}
           varyant={isEmri.manuel_oncelik_override ? 'uyari' : 'varsayilan'}
         />
@@ -398,7 +399,7 @@ export function IsEmriDetay() {
             </div>
 
             <div className="metrik-kart">
-              <span className="etiket">Nihai Öncelik Skoru</span>
+              <span className="etiket">Legacy Karar Skoru</span>
               <div className="deger" style={{ fontSize: '1.35rem', marginTop: '4px' }}>
                 {sayiFormatla(isEmri.kaynak_karar.nihai_oncelik_skoru, 0)} / 100
               </div>
@@ -473,7 +474,7 @@ export function IsEmriDetay() {
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                   <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>
-                    {olay.olay_tipi === 'ATAMA' || olay.olay_tipi === 'ATANDI' ? 'Kullanıcı ataması' : olay.olay_tipi === 'OLUSTURULDU' ? 'İş emri oluşturuldu' : olay.olay_tipi}
+                    {isEmriOlayMetni(olay.olay_tipi)}
                   </span>
                   <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                     {new Date(olay.olusturulma_zamani).toLocaleString('tr-TR')}

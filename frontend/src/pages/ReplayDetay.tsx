@@ -421,7 +421,7 @@ export function ReplayDetay() {
                   <th scope="col">Sıra No</th>
                   <th scope="col">Durum</th>
                   <th scope="col">Risk Uyarısı</th>
-                  <th scope="col">Öncelik</th>
+                  <th scope="col">Legacy karar seviyesi</th>
                   <th scope="col">İşlenme Zamanı</th>
                   <th scope="col" style={{ textAlign: 'right' }}>Kaynak Tahmin Kaydı</th>
                 </tr>
@@ -452,7 +452,7 @@ export function ReplayDetay() {
                     </td>
                     <td>
                       {oge.oncelik_seviyesi ? (
-                        <span className="etiket">{oge.oncelik_seviyesi}</span>
+                        <span className="etiket">Legacy: {oge.oncelik_seviyesi}</span>
                       ) : (
                         <span style={{ color: 'var(--text-muted)' }}>-</span>
                       )}

@@ -269,8 +269,7 @@ export interface ArizaTipiItem {
   olasilik: number
   threshold: number
   esik_asildi: boolean
-  guvenilir: boolean
-  deneysel: boolean
+  guvenilir_aday: boolean
   guven_durumu: string
   operasyonel_kullanima_uygun: boolean
   siralama: number

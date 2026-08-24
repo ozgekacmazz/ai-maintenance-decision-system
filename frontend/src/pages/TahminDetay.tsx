@@ -37,6 +37,8 @@ import { useAccessibleDialog } from '../components/accessibility/useAccessibleDi
 import { LoadingSkeleton } from '../components/feedback/LoadingSkeleton'
 import { ErrorState } from '../components/feedback/ErrorState'
 import { kelvinToCelsius } from '../utils/temperature'
+import { PriorityExplanation } from '../components/decision/PriorityExplanation'
+import { DecisionReasonList } from '../components/decision/DecisionReasonList'
 
 export function TahminDetay() {
   const { tahminId } = useParams<{ tahminId: string }>()
@@ -50,6 +52,7 @@ export function TahminDetay() {
 
   // Akordeon durumları
   const [teknikAcik, setTeknikAcik] = useState(false)
+  const [tumModelEtkileri, setTumModelEtkileri] = useState(false)
 
   // İş Emri Oluşturma State
   const [isEmriModalAcik, setIsEmriModalAcik] = useState(false)
@@ -229,7 +232,7 @@ export function TahminDetay() {
             <span>Tahmin Geçmişine Dön</span>
           </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            <h1 className="sayfa-basligi">{makine.ad} Değerlendirmesi</h1>
+            <h1 className="sayfa-basligi">{makine.ad}</h1>
             <span className="etiket">{makine.kod}</span>
             <span className="etiket">{kaynakMetni(kayit.kaynak)}</span>
           </div>
@@ -240,23 +243,23 @@ export function TahminDetay() {
       </div>
 
       {/* Hero Özet Kartı */}
-      <div className="dashboard-grid" style={{ marginBottom: '24px' }}>
+      <div className="dashboard-grid tahmin-kpi-grid" style={{ marginBottom: '24px' }}>
         <MetricCard
-          baslik="Hesaplanan Risk Oranı"
+          baslik="Arıza Riski"
           deger={`%${Math.round(tahmin.risk_orani * 100)}`}
           aciklama={tahmin.risk_uyarisi ? 'Risk eşiği aşıldı' : 'Normal (Risk uyarısı yok)'}
           varyant={tahmin.risk_uyarisi ? 'kritik' : 'varsayilan'}
         />
 
         <MetricCard
-          baslik="Nihai Bakım Önceliği"
+          baslik="Genel Bakım Önceliği"
           deger={bakim_karari?.genel_oncelik ? `Öncelik ${bakim_karari.genel_oncelik}/5` : bakim_karari ? oncelikSeviyesiMetni(bakim_karari.oncelik_seviyesi) : 'Belirtilmedi'}
           aciklama={bakim_karari ? anaAksiyonMetni(bakim_karari.ana_aksiyon) : 'Karar henüz üretilmedi'}
           varyant={bakim_karari?.oncelik_seviyesi === 'KRITIK' ? 'kritik' : 'varsayilan'}
         />
 
         <MetricCard
-          baslik="Karar Güven Seviyesi"
+          baslik="Karar Güveni"
           deger={bakim_karari ? kararGuveniMetni(bakim_karari.karar_guveni) : 'Belirtilmedi'}
           aciklama="Model ve kural motoru tutarlılığı"
           varyant="varsayilan"
@@ -265,62 +268,26 @@ export function TahminDetay() {
 
       {/* Bakım Kararı Özeti */}
       {bakim_karari && (
-        <div className="dashboard-panel" style={{ marginBottom: '24px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+        <div className="dashboard-panel karar-ana-grid" style={{ marginBottom: '24px' }}>
+          <div className="karar-panel-baslik">
             <Wrench size={22} color="var(--primary)" />
             <h3 style={{ margin: 0 }}>Sistem Bakım Kararı</h3>
             <GeneralPriorityBadge genelOncelik={bakim_karari.genel_oncelik} legacyOncelik={bakim_karari.oncelik_seviyesi} />
           </div>
 
-          <div className="dashboard-grid" style={{ marginBottom: '20px' }}>
-            <div className="metrik-kart">
-              <span className="etiket">Teknik Aciliyet Skoru</span>
-              <div className="deger" style={{ fontSize: '1.5rem', marginTop: '4px' }}>
-                {bakim_karari.teknik_aciliyet_skoru} <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>/ 100</span>
-              </div>
-            </div>
-
-            <div className="metrik-kart">
-              <span className="etiket">Tedarik Riski Skoru</span>
-              <div className="deger" style={{ fontSize: '1.5rem', marginTop: '4px' }}>
-                {bakim_karari.tedarik_riski_skoru} <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>/ 100</span>
-              </div>
-            </div>
-
-            <div className="metrik-kart">
-              <span className="etiket">Legacy Karar Skoru</span>
-              <div className="deger" style={{ fontSize: '1.5rem', marginTop: '4px' }}>
-                {bakim_karari.nihai_oncelik_skoru} <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>/ 100</span>
-              </div>
-            </div>
-          </div>
-
-          {bakim_karari.genel_oncelik !== null && (
-            <div style={{ padding: '16px', background: 'var(--bg-secondary)', borderRadius: '8px', marginBottom: '16px' }}>
-              <strong>Genel Öncelik Hesabı</strong>
-              <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginTop: '8px' }}>
-                <span>Risk oranı: %{Math.round(kayit.tahmin.risk_orani * 100)}</span>
-                <span>Makine kritikliği: {kayit.makine.kritiklik_snapshot}/5</span>
-                <span>Stok katsayısı: {bakim_karari.stok_katsayisi}</span>
-                <span>Ham sonuç: {bakim_karari.ham_genel_oncelik}</span>
-                <span>Genel öncelik: {bakim_karari.genel_oncelik}/5</span>
-              </div>
-            </div>
-          )}
+          <section className="karar-kolon" aria-labelledby="neden-baslik">
+          <h3 id="neden-baslik">Neden bu öncelik?</h3>
+          <PriorityExplanation riskOrani={tahmin.risk_orani} kritiklik={makine.kritiklik_snapshot} karar={bakim_karari} />
 
           {/* Karar Gerekçeleri */}
           {bakim_karari.gerekceler && bakim_karari.gerekceler.length > 0 && (
-            <div style={{ marginBottom: '16px' }}>
-              <h4 style={{ margin: '0 0 8px 0', fontSize: '0.95rem' }}>Karar Gerekçeleri</h4>
-              <ul style={{ margin: 0, paddingLeft: '20px', color: 'var(--text-main)', fontSize: '0.9rem' }}>
-                {bakim_karari.gerekceler.map((g, idx) => (
-                  <li key={idx} style={{ marginBottom: '4px' }}>
-                    {g.mesaj}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <DecisionReasonList gerekceler={bakim_karari.gerekceler} riskOrani={tahmin.risk_orani} kritiklik={makine.kritiklik_snapshot} karar={bakim_karari} />
           )}
+          </section>
+
+          <section className="karar-kolon karar-aksiyon" aria-labelledby="aksiyon-baslik">
+          <h3 id="aksiyon-baslik">Ne yapılmalı?</h3>
+          <div className="ana-aksiyon"><span>Ana bakım aksiyonu</span><strong>{anaAksiyonMetni(bakim_karari.ana_aksiyon)}</strong></div>
 
           {/* Destekleyici Aksiyonlar */}
           {bakim_karari.destekleyici_aksiyonlar && bakim_karari.destekleyici_aksiyonlar.length > 0 && (
@@ -431,6 +398,7 @@ export function TahminDetay() {
               </>
             ) : null}
           </div>
+          </section>
         </div>
       )}
 
@@ -444,7 +412,7 @@ export function TahminDetay() {
           Bu değerler değerlendirme oluşturulduğu andaki ölçümleri gösterir.
         </p>
 
-        <div className="dashboard-grid">
+        <div className="sensor-kompakt-grid">
           <div className="metrik-kart">
             <span className="etiket">Ürün Tipi</span>
             <div className="deger" style={{ fontSize: '1.25rem' }}>
@@ -502,19 +470,11 @@ export function TahminDetay() {
         ) : kayit.ariza_tipleri && kayit.ariza_tipleri.length > 0 ? (
           <div style={{ display: 'grid', gap: '12px' }}>
             {kayit.ariza_tipleri.map((at) => (
-              <div
+              <section
                 key={at.id}
-                style={{
-                  padding: '12px 16px',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: '8px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '8px',
-                }}
+                className={`ariza-parca-grubu ${at.kod === 'TWF' ? 'deneysel' : ''}`}
               >
+                <div className="ariza-grup-baslik">
                 <div>
                   <div style={{ fontWeight: 600, fontSize: '0.95rem' }}>
                     {arizaTipiMetni(at.kod)} <span className="etiket">({at.kod})</span>
@@ -525,18 +485,35 @@ export function TahminDetay() {
                 </div>
 
                 <div>
-                  {at.deneysel || at.kod === 'TWF' ? (
+                  {at.kod === 'TWF' ? (
                     <span className="etiket uyari" style={{ background: 'var(--status-warning-bg)', border: '1px solid var(--status-warning-border)', color: 'var(--status-warning-text)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                       <AlertTriangle size={14} />
                       <span>Deneysel sinyal (Veri desteği sınırlı)</span>
                     </span>
-                  ) : at.guvenilir ? (
+                  ) : at.guvenilir_aday ? (
                     <span className="etiket basarili" style={{ background: 'var(--status-success-bg)', border: '1px solid var(--status-success-border)', color: 'var(--status-success-text)' }}>
                       Güvenilir Aday
                     </span>
                   ) : null}
                 </div>
-              </div>
+                </div>
+                {at.kod === 'TWF' && <p className="aciklama">Bakım önceliği ve operasyonel tedarik hesabında kullanılmadı.</p>}
+                {kayit.erp_snapshotlari.filter((erp) => erp.ariza_tipi === at.kod).length > 0 ? (
+                  <div className="parca-kompakt-liste" aria-label={`${at.kod} ilişkili bakım parçaları`}>
+                    <h4>Bu arıza tipiyle ilişkili bakım parçaları</h4>
+                    {kayit.erp_snapshotlari.filter((erp) => erp.ariza_tipi === at.kod).sort((a, b) => Number(a.stok_yeterli) - Number(b.stok_yeterli) || (b.tedarik_gun ?? 0) - (a.tedarik_gun ?? 0)).map((erp) => (
+                      <div className="parca-kompakt-satir" key={erp.id}>
+                        <div><strong>{erp.parca_adi_snapshot}</strong><small>{erp.parca_kodu_snapshot}</small></div>
+                        <span>Gerekli <strong>{erp.gerekli_miktar}</strong></span>
+                        <span>Stok <strong>{erp.kullanilabilir_stok ?? '—'}</strong> / Min. {erp.minimum_stok ?? '—'}</span>
+                        <span>Tedarik <strong>{erp.tedarik_gun ?? '—'} gün</strong></span>
+                        <span className={`rozet ${erp.stok_yeterli ? 'basarili' : 'uyari'}`}>Bu bakım için {erp.stok_yeterli ? 'yeterli' : 'yetersiz'}</span>
+                        <small className="parca-aksiyon-metni">{erp.onerilen_aksiyon_snapshot}</small>
+                      </div>
+                    ))}
+                  </div>
+                ) : <p className="aciklama">Bu arıza tipi için snapshot alınmış parça eşleşmesi yok.</p>}
+              </section>
             ))}
           </div>
         ) : (
@@ -555,7 +532,7 @@ export function TahminDetay() {
           </p>
 
           <div style={{ display: 'grid', gap: '12px' }}>
-            {kayit.shap_etkileri.map((etki, idx) => {
+            {[...kayit.shap_etkileri].sort((a, b) => Math.abs(b.shap_value) - Math.abs(a.shap_value)).slice(0, tumModelEtkileri ? undefined : 3).map((etki, idx, sirali) => {
               const Icon = etki.yon === 'RISKI_ARTIRIR' ? TrendingUp : etki.yon === 'RISKI_AZALTIR' ? TrendingDown : Minus
               const color = etki.yon === 'RISKI_ARTIRIR' ? 'var(--status-critical-text)' : etki.yon === 'RISKI_AZALTIR' ? 'var(--status-success-text)' : 'var(--text-secondary)'
 
@@ -572,25 +549,27 @@ export function TahminDetay() {
                   }}
                 >
                   <div>
-                    <div style={{ fontWeight: 600 }}>{etki.gorunen_ad}</div>
+                    <div style={{ fontWeight: 600 }}>#{idx + 1} {etki.gorunen_ad}</div>
                     <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                       Ölçülen: <strong>{sayiFormatla(etki.original_feature_value)}</strong> {etki.birim ?? ''}
                     </div>
+                    <div style={{ marginTop: 6, width: `${Math.max(8, Math.abs(etki.shap_value) / Math.max(...sirali.map((x) => Math.abs(x.shap_value))) * 100)}%`, height: 4, background: color, borderRadius: 4 }} />
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color, fontWeight: 600, fontSize: '0.9rem' }}>
                     <Icon size={16} />
-                    <span>{yonMetni(etki.yon)}</span>
+                    <span>{yonMetni(etki.yon)} · SHAP {etki.shap_value >= 0 ? '+' : ''}{sayiFormatla(etki.shap_value, 4)}</span>
                   </div>
                 </div>
               )
             })}
           </div>
+          {kayit.shap_etkileri.length > 3 && <button type="button" className="buton-sekonder" style={{ marginTop: 12 }} onClick={() => setTumModelEtkileri((v) => !v)}>{tumModelEtkileri ? 'Daha az model etkisi göster' : 'Diğer model etkilerini göster'}</button>}
         </div>
       )}
 
-      {/* ERP Snapshot Section */}
-      <div className="dashboard-panel" style={{ marginBottom: '24px' }}>
+      {/* Arıza tipi olmayan eski kayıtlar için snapshot geri dönüşü. */}
+      {kayit.ariza_tipleri.length === 0 && <div className="dashboard-panel" style={{ marginBottom: '24px' }}>
         <h3 style={{ margin: '0 0 16px 0', fontSize: '1.05rem' }}>Parça ve Stok Durumu</h3>
 
         {!kayit.erp_snapshotlari || kayit.erp_snapshotlari.length === 0 ? (
@@ -602,7 +581,7 @@ export function TahminDetay() {
           </div>
         ) : (
           <div style={{ display: 'grid', gap: '12px' }}>
-            {kayit.erp_snapshotlari.map((erp) => {
+            {kayit.erp_snapshotlari.filter((erp) => !erp.deneysel && erp.ariza_tipi !== 'TWF').sort((a, b) => Number(a.stok_yeterli) - Number(b.stok_yeterli) || (b.tedarik_gun ?? 0) - (a.tedarik_gun ?? 0)).map((erp) => {
               const stokYok = erp.stok_durumu === 'KAYIT_YOK'
               const stokSifir = erp.stok_durumu === 'MEVCUT' && erp.kullanilabilir_stok === 0
 
@@ -665,12 +644,12 @@ export function TahminDetay() {
                     ) : erp.stok_yeterli ? (
                       <span className="etiket" style={{ background: 'var(--status-success-bg)', color: 'var(--status-success-text)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                         <PackageCheck size={14} />
-                        Stok Yeterli
+                        Bu bakım için yeterli
                       </span>
                     ) : (
                       <span className="etiket" style={{ background: 'var(--status-critical-bg)', color: 'var(--status-critical-text)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                         <PackageX size={14} />
-                        Stok Yetersiz
+                        Bu bakım için yetersiz
                       </span>
                     )}
                   </div>
@@ -679,7 +658,19 @@ export function TahminDetay() {
             })}
           </div>
         )}
-      </div>
+      </div>}
+
+      {kayit.ariza_tipleri.length === 0 && kayit.erp_snapshotlari.some((erp) => erp.deneysel || erp.ariza_tipi === 'TWF') && (
+        <div className="dashboard-panel" style={{ marginBottom: '24px', borderColor: 'var(--status-warning-border)' }}>
+          <h3 style={{ marginTop: 0 }}>Deneysel sinyal — bakım kararında kullanılmadı</h3>
+          <p className="aciklama">Bu ilişkiler yalnızca inceleme bağlamıdır; bakım önceliği ve operasyonel tedarik kararında kullanılmadı.</p>
+          <ul>
+            {kayit.erp_snapshotlari.filter((erp) => erp.deneysel || erp.ariza_tipi === 'TWF').map((erp) => (
+              <li key={erp.id}>{erp.parca_adi_snapshot} ({erp.parca_kodu_snapshot}) — {erp.onerilen_aksiyon_snapshot}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* Collapsible Technical Details */}
       <div className="teknik-akordeon">
@@ -704,6 +695,16 @@ export function TahminDetay() {
             )}
             {bakim_karari?.motor_surumu && (
               <div><strong>Bakım Karar Motoru Sürümü:</strong> {bakim_karari.motor_surumu}</div>
+            )}
+            {bakim_karari && (
+              <>
+              <div><strong>Teknik Aciliyet:</strong> {bakim_karari.teknik_aciliyet_skoru}/100</div>
+              <div><strong>Tedarik Riski:</strong> {bakim_karari.tedarik_riski_skoru}/100</div>
+              <div>
+                <strong>Legacy Karar Skoru:</strong> {bakim_karari.nihai_oncelik_skoru}/100 — Eski karar motorunun açıklama/uyumluluk skoru; Genel Bakım Önceliği 1–5 değerinin yerine geçmez.
+              </div>
+              <div><strong>Canonical sıcaklık snapshot’ı:</strong> {sensor_snapshot.hava_sicakligi_k} K / {sensor_snapshot.proses_sicakligi_k} K</div>
+              </>
             )}
           </div>
         )}
